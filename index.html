@@ -425,7 +425,7 @@ if('serviceWorker' in navigator){
           <button class="start-btn rank-btn" ontouchend="event.stopPropagation();" onclick="showRanking()" aria-label="Ranking"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 13.5v7.5M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 4H4v2a3 3 0 0 0 3 3M17 4h3v2a3 3 0 0 1-3 3"/></svg></button>
         </div>
       </div>
-  <div class="app-ver" style="margin-top:6px;padding-top:0;">v14</div>
+  <div class="app-ver" style="margin-top:6px;padding-top:0;">v15</div>
   <div id="user-name-bar" style="margin-top:8px;">
     <div style="display:flex;width:200px;gap:0;margin:0 auto;">
       <input id="user-ini-input" type="text" maxlength="3" placeholder="INI"
@@ -652,9 +652,10 @@ function selVal(id){ var b=$(id).querySelector('button.sel'); return b?b.getAttr
      M muro   D dos muros en el mismo anillo   T trampa   Z barrera (hay que retroceder)   K anillo bloqueado   H hielo   B temblor
      S cambia el sentido   V cambia la velocidad   P hueco que se cierra   W rafagas (todos los anillos aceleran un momento)   O zona a oscuras
      R ritmo: unos anillos giran despacio y otros deprisa
+     o ola (minuscula; Roberto, 31-12-2026): al empezar los huecos llegan en escalera; quien pasa el primero en cuanto llega encuentra seguidos los demas. Un nivel sin 'o' va suelto
      I ida y vuelta: se sale hasta el circulo exterior, se coge el punto y se vuelve al centro (sin obstaculos a la vuelta; no juntarlo con Z ni K) */
 var RG_CFG={
-  lv:3,                                         /* version de los niveles: subirla al ajustarlos cuando ya este publicada. Se guarda con cada marca */
+  lv:4,                                         /* version de los niveles: subirla al ajustarlos cuando ya este publicada. Se guarda con cada marca */
   vel:1,                                        /* velocidad general: 1 = Rapida, 1.2 = Muy rapida, 1.4 = Maxima (sin decidir) */
   ctl:'gestos',                                 /* 'gestos': deslizar hacia la flecha = avanzar, al contrario = retroceder, pulsar = saltar. A Roberto no le gustaron los botones (30-12-2026); siguen en 'botones' */
   saltar:5, retro:15,                           /* nivel en el que aparece cada boton (el 15 esta sin confirmar) */
@@ -663,106 +664,106 @@ var RG_CFG={
   otraVez:0.45, paso:0.9                        /* tras un fallo, segundos hasta que se acepta la pulsacion que repite el nivel (el reloj sigue); segundos que se ve el numero del nivel nuevo (reloj parado, salvo en x2) */
 };
 var RG_NIVELES=[
-  [2, 1.90, 0.340, 0.340, '', 38],               /* 1 */
-  [2, 1.70, 0.320, 0.300, '', 30],               /* 2 */
-  [3, 1.90, 0.310, 0.280, '', 11],               /* 3 */
-  [3, 1.70, 0.290, 0.260, 'R', 33],              /* 4 */
-  [3, 1.90, 0.299, 0.268, 'M', 43],              /* 5 */
-  [4, 1.90, 0.297, 0.254, 'M', 20],              /* 6 */
-  [4, 1.80, 0.310, 0.270, 'MM', 48],             /* 7 */
-  [4, 1.85, 0.291, 0.246, 'T', 0],              /* 8 */
-  [4, 1.80, 0.287, 0.241, 'TM', 40],             /* 9 */
-  [5, 1.80, 0.289, 0.236, 'MR', 10],             /* 10 */
-  [5, 1.80, 0.284, 0.230, 'TMM', 15],            /* 11 */
+  [2, 1.90, 0.340, 0.340, 'o', 38],             /* 1 */
+  [2, 1.70, 0.320, 0.300, 'o', 30],             /* 2 */
+  [3, 1.90, 0.310, 0.280, '', 11],              /* 3 */
+  [3, 1.70, 0.290, 0.260, 'Ro', 33],            /* 4 */
+  [3, 1.90, 0.299, 0.268, 'Mo', 43],            /* 5 */
+  [4, 1.90, 0.297, 0.254, 'M', 20],             /* 6 */
+  [4, 1.80, 0.310, 0.270, 'MMo', 48],           /* 7 */
+  [4, 1.85, 0.291, 0.246, 'To', 0],             /* 8 */
+  [4, 1.80, 0.287, 0.241, 'TM', 40],            /* 9 */
+  [5, 1.80, 0.289, 0.236, 'MRo', 10],           /* 10 */
+  [5, 1.80, 0.284, 0.230, 'TMMo', 15],          /* 11 */
   [3, 1.75, 0.279, 0.248, 'I', 2],              /* 12 */
-  [5, 1.70, 0.273, 0.216, 'TMM', 21],            /* 13 */
-  [6, 1.70, 0.267, 0.208, 'TMMM', 13],           /* 14 */
-  [4, 1.84, 0.260, 0.202, 'Z', 13],              /* 15 */
-  [4, 1.81, 0.254, 0.195, 'ZM', 21],             /* 16 */
-  [4, 1.75, 0.247, 0.208, 'IM', 36],             /* 17 */
-  [5, 1.74, 0.234, 0.182, 'K', 24],              /* 18 */
-  [5, 1.70, 0.221, 0.176, 'KTM', 2],            /* 19 */
-  [5, 1.66, 0.215, 0.169, 'H', 3],              /* 20 */
+  [5, 1.70, 0.273, 0.216, 'TMMo', 21],          /* 13 */
+  [6, 1.70, 0.267, 0.208, 'TMMMo', 13],         /* 14 */
+  [4, 1.84, 0.260, 0.202, 'Z', 13],             /* 15 */
+  [4, 1.81, 0.254, 0.195, 'ZMo', 21],           /* 16 */
+  [4, 1.75, 0.247, 0.208, 'IMo', 36],           /* 17 */
+  [5, 1.74, 0.234, 0.182, 'K', 24],             /* 18 */
+  [5, 1.70, 0.221, 0.176, 'KTMo', 2],           /* 19 */
+  [5, 1.66, 0.215, 0.169, 'Ho', 3],             /* 20 */
   [5, 1.62, 0.208, 0.163, 'HMM', 9],            /* 21 */
-  [5, 1.59, 0.195, 0.156, 'BKM', 45],            /* 22 */
-  [4, 1.65, 0.195, 0.169, 'IMM', 11],            /* 23 */
-  [6, 1.52, 0.176, 0.150, 'TZK', 23],            /* 24 */
-  [5, 1.76, 0.159, 0.145, 'S', 28],              /* 25 */
-  [5, 1.71, 0.150, 0.139, 'SZM', 20],            /* 26 */
-  [5, 1.67, 0.143, 0.132, 'STKM', 8],           /* 27 */
-  [5, 1.62, 0.136, 0.125, 'VMM', 45],            /* 28 */
-  [4, 1.60, 0.153, 0.135, 'ITMR', 44],           /* 29 */
-  [6, 1.54, 0.122, 0.122, 'PMM', 23],            /* 30 */
-  [6, 1.50, 0.116, 0.116, 'PSZM', 24],           /* 31 */
-  [6, 1.45, 0.110, 0.110, 'PVKMM', 40],          /* 32 */
-  [6, 1.41, 0.105, 0.105, 'PTHM', 3],           /* 33 */
-  [6, 1.36, 0.100, 0.100, 'PBZM', 29],           /* 34 */
-  [6, 1.60, 0.096, 0.096, 'W', 44],              /* 35 */
-  [6, 1.55, 0.091, 0.091, 'WMM', 11],            /* 36 */
-  [5, 1.60, 0.100, 0.095, 'IMMD', 41],           /* 37 */
-  [6, 1.46, 0.085, 0.085, 'WPMD', 7],           /* 38 */
-  [6, 1.42, 0.082, 0.082, 'WVTMM', 34],          /* 39 */
-  [6, 1.38, 0.080, 0.080, 'OMMD', 42],           /* 40 */
-  [6, 1.34, 0.079, 0.079, 'OZTMM', 37],          /* 41 */
-  [6, 1.29, 0.078, 0.078, 'OSPKMM', 23],         /* 42 */
-  [6, 1.25, 0.077, 0.077, 'OBZM', 30],           /* 43 */
-  [4, 1.50, 0.092, 0.088, 'IVTM', 40],           /* 44 */
-  [6, 1.45, 0.076, 0.076, 'PTMD', 43],           /* 45 */
-  [6, 1.43, 0.075, 0.075, 'VMTMM', 15],          /* 46 */
-  [6, 1.42, 0.075, 0.075, 'SPTMMM', 4],         /* 47 */
-  [6, 1.40, 0.074, 0.074, 'HTMMD', 22],          /* 48 */
+  [5, 1.59, 0.195, 0.156, 'BKM', 45],           /* 22 */
+  [4, 1.65, 0.195, 0.169, 'IMMo', 11],          /* 23 */
+  [6, 1.52, 0.176, 0.150, 'TZKo', 23],          /* 24 */
+  [5, 1.76, 0.159, 0.145, 'S', 28],             /* 25 */
+  [5, 1.71, 0.150, 0.139, 'SZM', 20],           /* 26 */
+  [5, 1.67, 0.143, 0.132, 'STKMo', 8],          /* 27 */
+  [5, 1.62, 0.136, 0.125, 'VMMo', 45],          /* 28 */
+  [4, 1.60, 0.153, 0.135, 'ITMR', 44],          /* 29 */
+  [6, 1.54, 0.122, 0.122, 'PMMo', 23],          /* 30 */
+  [6, 1.50, 0.116, 0.116, 'PSZMo', 24],         /* 31 */
+  [6, 1.45, 0.110, 0.110, 'PVKMM', 40],         /* 32 */
+  [6, 1.41, 0.105, 0.105, 'PTHMo', 3],          /* 33 */
+  [6, 1.36, 0.100, 0.100, 'PBZM', 29],          /* 34 */
+  [6, 1.60, 0.096, 0.096, 'Wo', 44],            /* 35 */
+  [6, 1.55, 0.091, 0.091, 'WMMo', 11],          /* 36 */
+  [5, 1.60, 0.100, 0.095, 'IMMD', 41],          /* 37 */
+  [6, 1.46, 0.085, 0.085, 'WPMDo', 7],          /* 38 */
+  [6, 1.42, 0.082, 0.082, 'WVTMMo', 34],        /* 39 */
+  [6, 1.38, 0.080, 0.080, 'OMMD', 42],          /* 40 */
+  [6, 1.34, 0.079, 0.079, 'OZTMMo', 37],        /* 41 */
+  [6, 1.29, 0.078, 0.078, 'OSPKMMo', 23],       /* 42 */
+  [6, 1.25, 0.077, 0.077, 'OBZM', 30],          /* 43 */
+  [4, 1.50, 0.092, 0.088, 'IVTMo', 40],         /* 44 */
+  [6, 1.45, 0.076, 0.076, 'PTMDo', 43],         /* 45 */
+  [6, 1.43, 0.075, 0.075, 'VMTMM', 15],         /* 46 */
+  [6, 1.42, 0.075, 0.075, 'SPTMMMo', 1],        /* 47 */
+  [6, 1.40, 0.074, 0.074, 'HTMMD', 22],         /* 48 */
   [6, 1.38, 0.074, 0.074, 'PVMMD', 3],          /* 49 */
-  [6, 1.37, 0.073, 0.073, 'WTMMD', 17],          /* 50 */
-  [6, 1.35, 0.073, 0.073, 'WPTMMD', 47],         /* 51 */
-  [5, 1.45, 0.084, 0.080, 'IPMMD', 13],          /* 52 */
-  [6, 1.32, 0.072, 0.072, 'WHTMMD', 26],         /* 53 */
-  [6, 1.30, 0.071, 0.071, 'WPTMDD', 35],         /* 54 */
-  [6, 1.40, 0.073, 0.073, 'OVTMMD', 19],         /* 55 */
-  [6, 1.38, 0.072, 0.072, 'OPMMMD', 45],         /* 56 */
-  [6, 1.37, 0.072, 0.072, 'OSTMMD', 29],         /* 57 */
+  [6, 1.37, 0.073, 0.073, 'WTMMDo', 17],        /* 50 */
+  [6, 1.35, 0.073, 0.073, 'WPTMMDo', 47],       /* 51 */
+  [5, 1.45, 0.084, 0.080, 'IPMMD', 13],         /* 52 */
+  [6, 1.32, 0.072, 0.072, 'WHTMMDo', 26],       /* 53 */
+  [6, 1.30, 0.071, 0.071, 'WPTMDD', 35],        /* 54 */
+  [6, 1.40, 0.073, 0.073, 'OVTMMD', 19],        /* 55 */
+  [6, 1.38, 0.072, 0.072, 'OPMMMDo', 45],       /* 56 */
+  [6, 1.37, 0.072, 0.072, 'OSTMMD', 29],        /* 57 */
   [6, 1.35, 0.071, 0.071, 'OHTMMD', 7],         /* 58 */
-  [6, 1.33, 0.071, 0.071, 'OPVTMD', 15],         /* 59 */
-  [5, 1.40, 0.078, 0.075, 'IWTMM', 35],          /* 60 */
+  [6, 1.33, 0.071, 0.071, 'OPVTMD', 15],        /* 59 */
+  [5, 1.40, 0.078, 0.075, 'IWTMMo', 35],        /* 60 */
   [6, 1.30, 0.070, 0.070, 'OMMDDK', 0],         /* 61 */
-  [6, 1.28, 0.069, 0.069, 'OPZTMM', 16],         /* 62 */
-  [6, 1.27, 0.069, 0.069, 'OSZMMD', 11],         /* 63 */
-  [6, 1.25, 0.068, 0.068, 'OVTKMM', 21],         /* 64 */
+  [6, 1.28, 0.069, 0.069, 'OPZTMMo', 16],       /* 62 */
+  [6, 1.27, 0.069, 0.069, 'OSZMMD', 11],        /* 63 */
+  [6, 1.25, 0.068, 0.068, 'OVTKMMo', 21],       /* 64 */
   [6, 1.35, 0.070, 0.070, 'OWTMMD', 9],         /* 65 */
-  [6, 1.33, 0.069, 0.069, 'OWPMMDD', 31],        /* 66 */
+  [6, 1.33, 0.069, 0.069, 'OWPMMDD', 31],       /* 66 */
   [6, 1.32, 0.069, 0.069, 'OWVTMMD', 9],        /* 67 */
-  [5, 1.38, 0.074, 0.072, 'ISMMD', 25],          /* 68 */
-  [6, 1.28, 0.067, 0.067, 'OWPTMMDD', 17],       /* 69 */
-  [6, 1.27, 0.067, 0.067, 'OVZTMM', 8],         /* 70 */
-  [6, 1.25, 0.066, 0.066, 'OPSKMMD', 30],        /* 71 */
-  [6, 1.23, 0.065, 0.065, 'OSZTMMD', 13],        /* 72 */
-  [6, 1.22, 0.065, 0.065, 'OPVTMMD', 44],        /* 73 */
-  [6, 1.20, 0.064, 0.064, 'OPSVTMMDD', 43],      /* 74 */
+  [5, 1.38, 0.074, 0.072, 'ISMMDo', 25],        /* 68 */
+  [6, 1.28, 0.067, 0.067, 'OWPTMMDD', 17],      /* 69 */
+  [6, 1.27, 0.067, 0.067, 'OVZTMMo', 8],        /* 70 */
+  [6, 1.25, 0.066, 0.066, 'OPSKMMDo', 30],      /* 71 */
+  [6, 1.23, 0.065, 0.065, 'OSZTMMD', 13],       /* 72 */
+  [6, 1.22, 0.065, 0.065, 'OPVTMMDo', 9],       /* 73 */
+  [6, 1.20, 0.064, 0.064, 'OPSVTMMDD', 43],     /* 74 */
   [6, 1.28, 0.066, 0.066, 'OHTMMD', 4],         /* 75 */
-  [5, 1.35, 0.070, 0.068, 'IOTMMR', 8],         /* 76 */
+  [5, 1.35, 0.070, 0.068, 'IOTMMRo', 8],        /* 76 */
   [6, 1.27, 0.065, 0.065, 'OSZTMMD', 9],        /* 77 */
-  [6, 1.26, 0.065, 0.065, 'OPVTMD', 35],         /* 78 */
-  [6, 1.25, 0.065, 0.065, 'OWPMMDDR', 37],       /* 79 */
-  [6, 1.25, 0.064, 0.064, 'OPVTMMD', 20],        /* 80 */
-  [6, 1.24, 0.064, 0.064, 'OZMMD', 12],          /* 81 */
-  [6, 1.23, 0.063, 0.063, 'OWVTMMD', 23],        /* 82 */
+  [6, 1.26, 0.065, 0.065, 'OPVTMDo', 6],        /* 78 */
+  [6, 1.25, 0.065, 0.065, 'OWPMMDDRo', 37],     /* 79 */
+  [6, 1.25, 0.064, 0.064, 'OPVTMMD', 20],       /* 80 */
+  [6, 1.24, 0.064, 0.064, 'OZMMD', 12],         /* 81 */
+  [6, 1.23, 0.063, 0.063, 'OWVTMMD', 23],       /* 82 */
   [6, 1.23, 0.063, 0.063, 'OPSVTMMDD', 0],      /* 83 */
   [5, 1.30, 0.066, 0.064, 'IPVMMD', 4],         /* 84 */
-  [6, 1.21, 0.062, 0.062, 'OWHTMMD', 16],        /* 85 */
-  [6, 1.20, 0.062, 0.062, 'OVTMMD', 46],         /* 86 */
-  [6, 1.20, 0.062, 0.062, 'OPZTM', 36],          /* 87 */
-  [6, 1.19, 0.061, 0.061, 'OWPTMMDD', 16],       /* 88 */
-  [6, 1.18, 0.061, 0.061, 'OPMMMDR', 5],        /* 89 */
-  [6, 1.18, 0.060, 0.060, 'OSZMMD', 15],         /* 90 */
-  [6, 1.17, 0.060, 0.060, 'OVZTMM', 45],         /* 91 */
-  [6, 1.25, 0.062, 0.061, 'IWTMMD', 16],         /* 92 */
+  [6, 1.21, 0.062, 0.062, 'OWHTMMDo', 16],      /* 85 */
+  [6, 1.20, 0.062, 0.062, 'OVTMMD', 46],        /* 86 */
+  [6, 1.20, 0.062, 0.062, 'OPZTM', 36],         /* 87 */
+  [6, 1.19, 0.061, 0.061, 'OWPTMMDDo', 16],     /* 88 */
+  [6, 1.18, 0.061, 0.061, 'OPMMMDRo', 5],       /* 89 */
+  [6, 1.18, 0.060, 0.060, 'OSZMMD', 15],        /* 90 */
+  [6, 1.17, 0.060, 0.060, 'OVZTMMo', 45],       /* 91 */
+  [6, 1.25, 0.062, 0.061, 'IWTMMD', 16],        /* 92 */
   [6, 1.16, 0.059, 0.059, 'OVTKMM', 1],         /* 93 */
-  [6, 1.15, 0.059, 0.059, 'OPSKMMD', 35],        /* 94 */
-  [6, 1.15, 0.059, 0.059, 'OWPTMMD', 2],        /* 95 */
+  [6, 1.15, 0.059, 0.059, 'OPSKMMDo', 35],      /* 94 */
+  [6, 1.15, 0.059, 0.059, 'OWPTMMDo', 2],       /* 95 */
   [6, 1.14, 0.058, 0.058, 'OSTMMD', 0],         /* 96 */
-  [6, 1.13, 0.058, 0.058, 'OPVTMMD', 13],        /* 97 */
-  [6, 1.12, 0.057, 0.057, 'OWVTMMD', 43],        /* 98 */
-  [6, 1.11, 0.057, 0.057, 'OPKMMD', 90],         /* 99 */
-  [6, 1.20, 0.059, 0.058, 'IOVTMMDD', 1]        /* 100 */
+  [6, 1.13, 0.058, 0.058, 'OPVTMMD', 13],       /* 97 */
+  [6, 1.12, 0.057, 0.057, 'OWVTMMDo', 43],      /* 98 */
+  [6, 1.11, 0.057, 0.057, 'OPKMMD', 90],        /* 99 */
+  [6, 1.20, 0.059, 0.058, 'IOVTMMDDo', 52]      /* 100 */
 ];
 /* RINGS · MOTOR (sin pantalla): el de la maqueta v7, mas el ritmo (R). RG.nivel(n,vel) da los datos de un nivel y RG.Intento lo simula en pasos de 4 ms;
    los toques se juzgan en el instante exacto en que se pulsan. Lo usan el juego, el comprobador y, mas adelante, x2 y Multi. */
@@ -789,7 +790,7 @@ function nivel(n,v=1){ // v: velocidad de prueba
   // El muro va fijo con los huecos de los dos anillos que lo rodean: por eso esos dos anillos giran igual (Roberto, 30-12-2026). Solo cambia el ritmo donde no hay obstaculo
   const ps=obs.includes('R')?[.72,1,1.4]:n>=10?[.85,1,1.18]:[1],fs=[ps[n%ps.length]];for(let j=1,k=n;j<R;j++)fs.push('MDTZ'.includes(carril[j]||'x')?fs[j-1]:ps[++k%ps.length]);
   const f=j=>fs[j],wr=j=>w*f(j),giro=n%2?1:-1;
-  return{n,llave,R,T,m,w,f,wr,giro,ida,hop:T*SALTO,obs,dentro,carril,puertas,g:o=>obs.includes(o)};
+  return{ola:obs.includes('o')?R:0,n,llave,R,T,m,w,f,wr,giro,ida,hop:T*SALTO,obs,dentro,carril,puertas,g:o=>obs.includes(o)};
 }
 const rMuro=(L,w)=>L.dentro?L.R-w:w+1;             // radio del anillo w, en unidades
 const rCarril=(L,j)=>L.dentro?L.R-j+.5:j+.5;       // radio del carril j
@@ -802,14 +803,40 @@ const medioObs=(L,j)=>{const c=L.carril[j];return c==='Z'?BARRERA:c==='T'?medioT
 // Cada nivel sale siempre igual: SEM fija la posición inicial de sus anillos
 const azar=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const respiro=n=>n<=12?.8:Math.max(.45,.8-(n-12)*.015); // segundos que hay, como poco, entre cruzar un hueco y que llegue el muro
+/* LA OLA (Roberto, 31-12-2026): en algunos niveles, al empezar, los huecos llegan en escalera: quien pasa el primero en cuanto llega encuentra enseguida el
+   segundo, el tercero... Quien no la aprovecha espera una vuelta, y desde el 10, como los anillos giran a distinta velocidad, la escalera se deshace.
+   Se calcula jugando el nivel a la perfeccion: cada anillo se coloca para que su hueco llegue OLA.paso segundos despues del anterior. Donde hay muro o trampa
+   se alternan dos casos: el obstaculo ya ha pasado, o llega pronto, se salta y detras viene el hueco. No sigue en una barrera ni en un anillo bloqueado. */
+const OLA={paso:n=>Math.max(.48,.62-.006*Math.max(0,n-5)),salto:.5,entra:.9,memo:{}}; // segundos entre un hueco y el siguiente, respiro antes de un salto, lo que tarda como poco el primer hueco
+function ola(L,o,fase){ // coloca los anillos o[0..k-1] y devuelve k
+  const sem=RG_NIVELES[L.n-1][5],K=L.n+'/'+L.T+'/'+sem;if(OLA.memo[K]){const m=OLA.memo[K];m.forEach((a,j)=>o[j]=a);return m.length}
+  const rnd=azar(L.n*77+sem),A=[norm(Math.PI/2*(L.dentro?-1:1)-L.giro*L.wr(0)*(OLA.entra+rnd()*.35))];let k=1,salta=L.n%2;
+  const juega=(pos,hasta)=>{const I=new Intento(L,null,pos,fase),ts=[];let c=0;while(I.t<30&&I.j<hasta){if(!I.cruce&&I.j===c&&I.t>.3){const w=I.j,d=norm(I.th-I.angH(w))/I.rel(w);if(w<ts.length+1&&Math.abs(d)<.003){ts.push(I.t);c++;I.pasar();I.bien=true}}I.salto=1;I.paso(.004);if(I.fin==='choque')break}return ts};
+  while(k<L.ola){
+    const c=L.carril[k];if(c==='Z'||!L.llave===false&&k===L.llave+1)break;
+    const P=A.concat(o.slice(k)),t=juega(P,k)[k-1];if(!t)break;
+    // lo que gira el anillo k desde el principio hasta cada instante (se mide, porque hay ráfagas y cambios de velocidad)
+    const I=new Intento(L,null,P,fase);let c2=0;const g=[],a0=P[k];while(I.t<t+3.2){const w=I.j;if(w<k&&!I.cruce&&I.t>.3&&w===c2&&Math.abs(norm(I.th-I.angH(w))/I.rel(w))<.003){c2++;I.pasar();I.bien=true}I.salto=1;I.paso(.004);if(I.t>=t)g.push([I.t-t,I.o[k]-a0,I.t])}
+    const h=medioObs(L,k)+.7*aPunto(rCarril(L,k)),gg=medioHueco(L,k-1),e=c==='D'?ENTRE:0,obs='MDT'.includes(c||'x');
+    const lo=Math.max((OLA.salto+CROSS)*(L.g('W')||L.g('V')?1.4:1)*L.wr(k)+h,g.length?gg+h+.2:0),hi=TAU-h-gg-.25-e;
+    const vale=(x,min)=>{if(x[0]<min)return 0;const pos=I0-x[1];
+      if(L.puertas.includes(k)&&[-.12,0,.12].some(q=>((x[2]+q+k*.7)%2.4+2.4)%2.4>=1.7))return 0;
+      if(!obs)return 1;const y=(((A[k-1]-pos)*L.giro-LEJOS-e)%TAU+TAU)%TAU;return y>=lo&&y<=hi};
+    const I0=Math.PI/2*(L.dentro?-1:1);let q=null;
+    const dv=rnd()*.06-.03;if(obs&&salta)q=g.find(x=>vale(x,.9));if(!q||q[0]>1.9)q=g.find(x=>vale(x,obs&&L.n>=20?.43:OLA.paso(L.n)+dv))||q;
+    if(!q||q[0]>2.1)break;if(obs)salta=!salta;A.push(norm(I0-q[1]));k++;
+  }
+  OLA.memo[K]=A;A.forEach((a,j)=>o[j]=a);return A.length;
+}
 class Intento{
-  constructor(L,rnd=azar(L.n*1000+RG_NIVELES[L.n-1][5])){
+  constructor(L,rnd=azar(L.n*1000+RG_NIVELES[L.n-1][5]),pos,fase){
     this.L=L;this.t=0;this.dir=1;this.vel=1;this.j=0;
     this.TH=L.dentro?-Math.PI/2:Math.PI/2;this.th=this.TH; // la bola no se mueve de la linea vertical y avanza siempre hacia abajo
-    this.o=Array.from({length:L.R},()=>rnd()*TAU);this.fase=rnd()*3;
-    this.o[0]=this.th+Math.PI*(.6+rnd()*.8); // el primer hueco nunca sale ya delante
+    this.o=pos?pos.slice():Array.from({length:L.R},()=>rnd()*TAU);this.fase=pos?fase:rnd()*3;let k=1;
+    if(!pos)this.o[0]=this.th+Math.PI*(.6+rnd()*.8); // el primer hueco nunca sale ya delante
+    if(!pos&&L.ola)k=ola(L,this.o,this.fase);this.enOla=pos?0:k;
     // Donde hay muro, trampa o barrera, el anillo se coloca para que el obstaculo nunca este en el hueco por el que se entra ni llegue a el demasiado pronto
-    for(let j=1;j<L.R;j++){const c=L.carril[j];if(!'MDTZ'.includes(c||'x'))continue;
+    if(!pos)for(let j=k;j<L.R;j++){const c=L.carril[j];if(!'MDTZ'.includes(c||'x'))continue;
       const h=medioObs(L,j)+.7*aPunto(rCarril(L,j)),g=medioHueco(L,j-1),e=c==='D'?ENTRE:0,lo=Math.max((respiro(L.n)+CROSS)*L.wr(j)+h,g+h+.2),hi=Math.max(lo,TAU-h-g-.25-e),x=lo+(hi-lo)*(this.o[j]/TAU)+e;
       this.o[j]=norm(this.o[j-1]-L.giro*(x+(c==='Z'?LEJOSZ:LEJOS)))}
     this.alto=0;this.cruce=0;this.cola='';this.salto=-1;this.gracia=0;this.mov=0;this.tiembla=0;this.atras=0;this.vueltas=0;this.saltos=0;this.media=0;this.abierto=!L.llave;this.dev=[];this.fin=null;
