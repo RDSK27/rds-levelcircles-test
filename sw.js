@@ -1,5 +1,5 @@
 /* RDS Level Circles - Service Worker */
-var CACHE = 'levelcircles-v15';
+var CACHE = 'levelcircles-v16';
 var ASSETS = [
   './',
   './index.html',
